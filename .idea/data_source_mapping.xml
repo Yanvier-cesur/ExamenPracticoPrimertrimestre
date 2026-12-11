@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DataSourcePerFileMappings">
+    <file url="file://$PROJECT_DIR$/src/main/java/org/example/veterinario/service/JdbcService.java" value="6d9ab498-0a4b-42b8-99ab-19e06910627e" />
+    <file url="file://$PROJECT_DIR$/src/main/resources/veterinaria.sql" value="6d9ab498-0a4b-42b8-99ab-19e06910627e" />
+  </component>
+</project>
