@@ -51,4 +51,35 @@ public class HibernateService {
             throw e;
         }
     }
+    // Mover una visita de su mascota original a otra mascota conservando fecha, motivo e importe
+    public void moverVisita(int visitaId, int nuevaMascotaId) {
+        Session session = HibernateUtil.getSessionFactory().getCurrentSession();
+        Transaction tx = null;
+        try {
+            tx = session.beginTransaction();
+
+            Visita visita = session.find(Visita.class, visitaId);
+            if (visita == null) {
+                throw new IllegalArgumentException("No existe la visita con id: " + visitaId);
+            }
+
+            Mascota nuevaMascota = session.find(Mascota.class, nuevaMascotaId);
+            if (nuevaMascota == null) {
+                throw new IllegalArgumentException("No existe la mascota destino con id: " + nuevaMascotaId);
+            }
+
+            Mascota mascotaOriginal = visita.getMascota();
+            if (mascotaOriginal != null) {
+                mascotaOriginal.removeVisita(visita);
+            }
+            nuevaMascota.addVisita(visita);
+
+            tx.commit();
+        } catch (Exception e) {
+            if (tx != null && tx.isActive()) {
+                tx.rollback();
+            }
+            throw e;
+        }
+    }
 }
