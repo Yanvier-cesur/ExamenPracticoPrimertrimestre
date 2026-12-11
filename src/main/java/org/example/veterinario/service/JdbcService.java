@@ -3,7 +3,9 @@ package org.example.veterinario.service;
 import org.example.veterinario.config.DatabaseConfig;
 import org.example.veterinario.model.Mascota;
 
+import java.math.BigDecimal;
 import java.sql.*;
+import java.time.LocalDate;
 import java.util.List;
 
 public class JdbcService {
@@ -42,5 +44,41 @@ public class JdbcService {
             }
         }
         return insertadas;
+    }
+    // Registrar visita y actualizar ultima_visita de forma atómica
+    public void registrarVisita(int mascotaId, LocalDate fecha, String motivo, BigDecimal importe) throws SQLException {
+        String sqlInsertVisita = "INSERT INTO visita (fecha, motivo, importe, mascota_id) VALUES (?, ?, ?, ?)";
+        String sqlUpdateMascota = "UPDATE mascota SET ultima_visita = ? WHERE id = ?";
+
+        try (Connection conn = DatabaseConfig.getConnection()) {
+            conn.setAutoCommit(false);
+
+            try (PreparedStatement psVisita = conn.prepareStatement(sqlInsertVisita);
+                 PreparedStatement psMascota = conn.prepareStatement(sqlUpdateMascota)) {
+
+                // Insertar la visita
+                psVisita.setDate(1, Date.valueOf(fecha));
+                psVisita.setString(2, motivo);
+                psVisita.setBigDecimal(3, importe);
+                psVisita.setInt(4, mascotaId);
+                psVisita.executeUpdate();
+
+                // Actualizar ultima_visita de la mascota
+                psMascota.setDate(1, Date.valueOf(fecha));
+                psMascota.setInt(2, mascotaId);
+                int filasAfectadas = psMascota.executeUpdate();
+
+                if (filasAfectadas == 0) {
+                    throw new SQLException("No existe ninguna mascota con id: " + mascotaId);
+                }
+
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        }
     }
 }
