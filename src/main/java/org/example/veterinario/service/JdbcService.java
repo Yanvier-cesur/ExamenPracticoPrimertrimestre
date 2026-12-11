@@ -7,9 +7,32 @@ import java.math.BigDecimal;
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class JdbcService {
+    // Importe total facturado por cada mascota, identificada por su id
+    public Map<Integer, BigDecimal> facturacionPorMascota() throws SQLException {
+        String sql = """
+            SELECT m.id, COALESCE(SUM(v.importe), 0.00) AS total
+            FROM mascota m
+            LEFT JOIN visita v ON m.id = v.mascota_id
+            GROUP BY m.id
+            ORDER BY m.id
+            """;
 
+        Map<Integer, BigDecimal> facturacion = new LinkedHashMap<>();
+
+        try (Connection conn = DatabaseConfig.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                facturacion.put(rs.getInt("id"), rs.getBigDecimal("total"));
+            }
+        }
+        return facturacion;
+    }
     // Importar mascotas del JSON insertando solo las que no existan
     public int importarMascotas(List<Mascota> mascotas) throws SQLException {
         String sqlCheck = "SELECT COUNT(*) FROM mascota WHERE nombre = ? AND nombre_dueno = ?";
