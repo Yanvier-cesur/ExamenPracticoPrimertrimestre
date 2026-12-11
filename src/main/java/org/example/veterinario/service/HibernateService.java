@@ -6,6 +6,8 @@ import org.example.veterinario.model.Visita;
 import org.hibernate.Session;
 import org.hibernate.Transaction;
 
+import java.util.Optional;
+
 public class HibernateService {
 
     // Guardar una mascota nueva junto con sus visitas en una sola operación
@@ -22,6 +24,26 @@ public class HibernateService {
             }
             session.persist(mascota);
             tx.commit();
+        } catch (Exception e) {
+            if (tx != null && tx.isActive()) {
+                tx.rollback();
+            }
+            throw e;
+        }
+    }
+    // Ver la ficha completa de una mascota con todas sus visitas (evitando N+1 con JOIN FETCH)
+    public Optional<Mascota> buscarFichaCompleta(int mascotaId) {
+        Session session = HibernateUtil.getSessionFactory().getCurrentSession();
+        Transaction tx = null;
+        try {
+            tx = session.beginTransaction();
+            Mascota mascota = session.createQuery(
+                            "SELECT m FROM Mascota m LEFT JOIN FETCH m.visitas WHERE m.id = :id",
+                            Mascota.class)
+                    .setParameter("id", mascotaId)
+                    .uniqueResult();
+            tx.commit();
+            return Optional.ofNullable(mascota);
         } catch (Exception e) {
             if (tx != null && tx.isActive()) {
                 tx.rollback();
