@@ -30,5 +30,5 @@ En la base de datos `veterinaria` el user es ``root`` y el password es ``root`` 
 ## Instalación
 
 ```bash
-git clone "URL_DE_TU_REPOSITORIO"
+git clone "https://github.com/Yanvier-cesur/ExamenPracticoPrimertrimestre.git"
 
